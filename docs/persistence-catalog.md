@@ -409,6 +409,42 @@ Source: [`packages/compaction/compaction/src/types.ts:33`](../packages/compactio
 
 Source: [`packages/feedback/command-feedback/src/index.ts:62`](../packages/feedback/command-feedback/src/index.ts)
 
+### `game-team/*`
+
+<a id="game-teamfallback--log-only"></a>
+
+#### `game-team/fallback` — log-only
+
+```ts persistence-catalog
+/** Whole latest fallback activation, stored in the Team Lead Session. */
+'game-team/fallback': {
+  version: 1
+  memberId: SessionId
+  role: GameTeamRoleKey
+  route: GameTeamModelRoute
+  reason: 'request-error' | 'manual'
+  failureCode?: string
+}
+```
+
+Source: [`packages/experimental/tool-game-team/src/index.ts:114`](../packages/experimental/tool-game-team/src/index.ts)
+
+<a id="game-teammember-profile--log-only"></a>
+
+#### `game-team/member-profile` — log-only
+
+```ts persistence-catalog
+/** Role controls sampled after one teammate is created, stored in the Team Lead Session. */
+'game-team/member-profile': {
+  version: 1
+  memberId: SessionId
+  role: GameTeamRoleKey
+  profile: GameTeamRoleProfile
+}
+```
+
+Source: [`packages/experimental/tool-game-team/src/index.ts:107`](../packages/experimental/tool-game-team/src/index.ts)
+
 ### `goal/*`
 
 <a id="goalchange--log-only"></a>
@@ -514,7 +550,7 @@ Source: [`packages/llm/llm-retry/src/types.ts:11`](../packages/llm/llm-retry/src
 'permission/preset': { preset: string }
 ```
 
-Source: [`packages/interaction/permission-presets/src/index.ts:50`](../packages/interaction/permission-presets/src/index.ts)
+Source: [`packages/interaction/permission-presets/src/index.ts:58`](../packages/interaction/permission-presets/src/index.ts)
 
 ### `plan/*`
 
@@ -723,7 +759,7 @@ Source: [`packages/subagent/subagent/src/descriptor.ts:37`](../packages/subagent
 
 Types: [TeamId](subsystems/agent-team.md) · [TeamMemberSnapshot](subsystems/agent-team.md)
 
-Source: [`packages/experimental/agent-team/src/types.ts:206`](../packages/experimental/agent-team/src/types.ts)
+Source: [`packages/experimental/agent-team/src/types.ts:209`](../packages/experimental/agent-team/src/types.ts)
 
 <a id="teammessagedelivered--log-only"></a>
 
@@ -741,7 +777,7 @@ Source: [`packages/experimental/agent-team/src/types.ts:206`](../packages/experi
 
 Types: [TeamId](subsystems/agent-team.md) · [TeamMessageId](subsystems/agent-team.md)
 
-Source: [`packages/experimental/agent-team/src/types.ts:212`](../packages/experimental/agent-team/src/types.ts)
+Source: [`packages/experimental/agent-team/src/types.ts:215`](../packages/experimental/agent-team/src/types.ts)
 
 <a id="teammessagequeued--log-only"></a>
 
@@ -754,7 +790,7 @@ Source: [`packages/experimental/agent-team/src/types.ts:212`](../packages/experi
 
 Types: [TeamId](subsystems/agent-team.md) · [TeamMessageSnapshot](subsystems/agent-team.md)
 
-Source: [`packages/experimental/agent-team/src/types.ts:210`](../packages/experimental/agent-team/src/types.ts)
+Source: [`packages/experimental/agent-team/src/types.ts:213`](../packages/experimental/agent-team/src/types.ts)
 
 <a id="teamtask--log-only"></a>
 
@@ -767,7 +803,7 @@ Source: [`packages/experimental/agent-team/src/types.ts:210`](../packages/experi
 
 Types: [TeamId](subsystems/agent-team.md) · [TeamTaskSnapshot](subsystems/agent-team.md)
 
-Source: [`packages/experimental/agent-team/src/types.ts:208`](../packages/experimental/agent-team/src/types.ts)
+Source: [`packages/experimental/agent-team/src/types.ts:211`](../packages/experimental/agent-team/src/types.ts)
 
 ### `todo/*`
 

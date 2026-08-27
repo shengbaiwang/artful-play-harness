@@ -381,6 +381,31 @@ describe('Team identity and provisioning', () => {
     await rejected
   })
 
+  it('forwards an explicit LLM route to the new teammate Agent', async () => {
+    const { ctx, lead } = await setup([])
+    vi.spyOn(teamInternals(ctx).roster, 'checkpointInitialPrompt').mockResolvedValueOnce()
+    const start = vi.spyOn(ctx.subagents, 'startContinuable').mockImplementationOnce(async spec => ({
+      childId: spec.childId!,
+      messageId: createUserMessage({ content: content('accepted'), source: { kind: 'user' } }).id,
+    }))
+
+    await ctx.agentTeams.spawnTeammate(lead, {
+      name: 'routed-worker',
+      description: 'Uses the selected game-role model.',
+      prompt: content('Build the assigned system.'),
+      context: 'fresh',
+      provider: 'spawn',
+      agentOptions: { provider: 'openrouter', model: 'qwen/qwen3-coder' },
+      signal: SIGNAL,
+    })
+
+    expect(start).toHaveBeenCalledOnce()
+    expect(start.mock.calls[0]?.[0].request.agentOptions).toEqual({
+      provider: 'openrouter',
+      model: 'qwen/qwen3-coder',
+    })
+  })
+
   it('validates names and permits only the Lead to create or interrupt teammates', async () => {
     const { ctx, lead } = await setup(['hang'])
     for (const name of ['Lead', 'lead', '-bad', 'bad-', 'bad_name', 'x'.repeat(65)]) {

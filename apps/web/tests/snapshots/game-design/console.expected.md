@@ -1,0 +1,36 @@
+- heading "Godot Web preview" [level=2]
+- text: "Current project: {{workspace}}"
+- paragraph: Godot Web build loaded
+- button "Rebuild current project"
+- iframe
+- text: Click the game, then use the inputs defined by the project
+- region "Visual evidence":
+  - heading "Visual evidence" [level=3]
+  - paragraph: The browser explicitly asks you to choose a tab, window, or screen. Select only a game surface without sensitive content. When supported, capture is cropped to the Game stage.
+  - button "Capture screenshot"
+  - button "Start recording"
+- region "Playtest telemetry":
+  - heading "Playtest telemetry" [level=3]
+  - text: Connected to current build
+  - article:
+    - heading "State snapshot" [level=4]
+    - text: "{ \"tick\": 0, \"generation\": 1 } Tick: 0 State hash: tick:0"
+  - article:
+    - heading "Performance" [level=4]
+    - paragraph: 60.0 FPS · {{duration}}
+  - article:
+    - heading "Game log" [level=4]
+    - list:
+      - listitem: "[info] fixture build 1 started"
+- region "Save playtest evidence":
+  - heading "Save playtest evidence" [level=3]
+  - paragraph: Save this build, its telemetry summary, and the player judgment in the project for Harness follow-up.
+  - text: Outcome
+  - combobox "Outcome":
+    - option "Pass"
+    - option "Mixed" [selected]
+    - option "Fail"
+  - text: Player feedback
+  - textbox "Player feedback":
+    - /placeholder: Optional feel notes, reproduction steps, or requested changes
+  - button "Save this playtest"

@@ -22,6 +22,7 @@ const GROUP_ORDER = [
   'llm',
   'core',
   'goal',
+  'game',
   'bash',
   'fs',
   'skill',

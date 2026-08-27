@@ -31,6 +31,8 @@ export const KNOWN_SESSION_EVENT_TYPES: ReadonlySet<string> = new Set([
   'compaction/start',
   'compaction/summary',
   'feedback/record',
+  'game-team/fallback',
+  'game-team/member-profile',
   'goal/change',
   'hook/invoked',
   'hook/result',

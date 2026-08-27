@@ -42,6 +42,8 @@
 | `@deepseek-ai/dsh-tool-subagent-report` | `report` | `ctx.subagents`、`ctx.systemPrompt`、`a live continuable in-process child Agent` | `tool/call`、`tool/result`、`a user-role message in the direct parent session` | - | 按可继续的进程内子级注册，而非全局注册，因此该 schema 仅在这种子级内部可见，并且不受其全局 `toolFilter` 影响。同一份贡献还会安装子级作用域的 `tool:report` 系统提示词 section，本目录不渲染该 section。面向父级的 `send_message` 工具单独安装。 |
 | `@deepseek-ai/dsh-tool-jobs` | `job_kill`、`job_list`、`job_output` | `ctx.tools`、`ctx.jobs`、`ctx.systemPrompt` | `tool/call`、`tool/result`、`user/message via agent.inject() for background completion notices` | - | 与任务种类无关的后台任务控制器：后台 bash 命令、PTY 发送和 subagent 都通过相同的 3 个工具读取、列出和终止。加载该插件会挂接控制器，从而启用生产方的 `ctx.jobs.start()`。 |
 | `@deepseek-ai/dsh-experimental-tool-agent-team` | `followup_task`、`interrupt_agent`、`list_agents`、`send_message`、`spawn_teammate`、`team_task_create`、`team_task_get`、`team_task_list`、`team_task_update`、`wait_agent` | `ctx.tools`、`ctx.systemPrompt`、`ctx.agentTeams`、`an exact live Team member Agent` | `tool/call`、`team/member`、`team/message/queued`、`team/message/delivered`、`team/task`、`tool/result` | - | 这 10 个工具限定于隐式 Team Lead 与持久 teammate 作用域。随产品发布的 dsh-base bundle 默认禁用该包；文档中的 Agent Teams profile patch 会启用它，并禁用旧 continuable child 的同名控制工具。 |
+| `@deepseek-ai/dsh-experimental-tool-game-design` | `game_capture_read`、`game_design_validate`、`game_playtest_read` | `ctx.tools`、`ctx.systemPrompt`、`ctx.fs`、`an owning Agent Session` | `tool/call`、`tool/result` | - | 文档有效性只覆盖带版本的设计完整性与引用；Godot 行为和已保存的视觉证据需要独立检查。 |
+| `@deepseek-ai/dsh-experimental-tool-game-team` | `game_feedback_route`、`game_idea_start`、`game_release_prepare`、`game_team_start` | `ctx.tools`、`ctx.systemPrompt`、`ctx.fs`、`ctx.agentTeams`、`an exact Team Lead with a project working directory` | `tool/call`、`fs/observed`、`team/member`、`team/message/queued`、`team/message/delivered`、`team/task`、`tool/result` | - | 该启动流程在 Team 变更前校验项目相对的版本 1 设计，然后创建或恢复已启用的角色 profile 与已配置的依赖 DAG。稳定角色名与任务 subject 让重复调用恢复持久前缀，而不是创建副本；发布与反馈工具沿用同一份已记录的 Team 状态。 |
 | `@deepseek-ai/dsh-tool-todo` | `todo_write` | `ctx.tools`、`owning Agent session` | `tool/call`、`todo/write`、`tool/result` | - | todo_write 是会话所有的状态；UI 将最新的 todo/write 事件渲染为检查清单。`allowParallelInProgress` 是没有默认值的必填项，因此本目录明确选择 `true`，对应描述允许同时存在多个 `in_progress` 项。选择 `false` 的部署会获得同一工具，但描述会要求只能有 1 个活动任务。 |
 | `@deepseek-ai/dsh-tool-workflow` | `workflow` | `ctx.tools`、`ctx.workflowEngine`、`ctx.systemPrompt`、`a calling Agent (exec.agent parents the script children)` | `tool/call`、`tool/result` | - | - |
 | `@deepseek-ai/dsh-tool-web` | `web_fetch`、`web_search` | `ctx.tools`、`ctx.web`、`ctx.systemPrompt` | `tool/call`、`tool/result` | - | web_search 和 web_fetch 将提供方选择置于 ctx.web 之后，使模型可见 schema 在更换后端时保持稳定。 |
@@ -2030,6 +2032,197 @@ lsp 工具将提供方选择和语言服务器子进程置于 ctx.lsp 之后，�
 
 这 10 个工具限定于隐式 Team Lead 与持久 teammate 作用域。随产品发布的 dsh-base bundle 默认禁用该包；文档中的 Agent Teams profile patch 会启用它，并禁用旧 continuable child 的同名控制工具。
 
+<a id="deepseek-aidsh-experimental-tool-game-design"></a>
+
+## `@deepseek-ai/dsh-experimental-tool-game-design`
+
+### `game_capture_read`
+
+读取并校验一个浏览器截图或录像 sidecar，并验证其项目媒体文件。
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "file_path": {
+      "type": "string",
+      "description": "Capture sidecar JSON path. Defaults to evidence/captures/latest.json."
+    }
+  }
+}
+```
+
+来源：[`packages/experimental/tool-game-design/src/index.ts`](../packages/experimental/tool-game-design/src/index.ts)
+
+### `game_design_validate`
+
+校验版本 1 的 game-design.json，并报告可操作的设计、引用、证据和验收缺口。
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "file_path": {
+      "type": "string",
+      "description": "Design JSON path, normally game-design.json."
+    }
+  },
+  "required": [
+    "file_path"
+  ]
+}
+```
+
+来源：[`packages/experimental/tool-game-design/src/index.ts`](../packages/experimental/tool-game-design/src/index.ts)
+
+### `game_playtest_read`
+
+读取并校验一条浏览器试玩记录，包括玩家判断、状态、日志和性能数据。
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "file_path": {
+      "type": "string",
+      "description": "Evidence JSON path. Defaults to evidence/playtests/latest.json."
+    }
+  }
+}
+```
+
+来源：[`packages/experimental/tool-game-design/src/index.ts`](../packages/experimental/tool-game-design/src/index.ts)
+
+文档有效性只覆盖带版本的设计完整性与引用；Godot 行为和已保存的视觉证据需要独立检查。
+
+<a id="deepseek-aidsh-experimental-tool-game-team"></a>
+
+## `@deepseek-ai/dsh-experimental-tool-game-team`
+
+### `game_feedback_route`
+
+把一条经校验的 fail 或 mixed 浏览器试玩路由为持久的玩法修正任务和独立 QA 复测任务。
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "file_path": {
+      "type": "string",
+      "description": "Playtest JSON path. Defaults to evidence/playtests/latest.json."
+    }
+  }
+}
+```
+
+来源：[`packages/experimental/tool-game-team/src/index.ts`](../packages/experimental/tool-game-team/src/index.ts)
+
+### `game_idea_start`
+
+把一个原始游戏创意转为持久的设计师所有 intake，该 intake 必须在完整团队启动前产出经校验的 game-design.json。
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "idea": {
+      "type": "string",
+      "description": "The user's raw game idea as product intent."
+    },
+    "design_path": {
+      "type": "string",
+      "description": "Target design JSON path. Defaults to game-design.json."
+    }
+  },
+  "required": [
+    "idea"
+  ]
+}
+```
+
+来源：[`packages/experimental/tool-game-team/src/index.ts`](../packages/experimental/tool-game-team/src/index.ts)
+
+### `game_release_prepare`
+
+在上游开发与 QA 任务完成后，写入或恢复一份不可变的带版本游戏交付清单。
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "release_version": {
+      "type": "string",
+      "description": "Version label used in the immutable manifest."
+    },
+    "artifact_paths": {
+      "type": "array",
+      "description": "Project-relative files delivered by this version.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "evidence_paths": {
+      "type": "array",
+      "description": "Project-relative acceptance evidence files for this version.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "rollback_ref": {
+      "type": "string",
+      "description": "Recoverable source-control ref or prior artifact identifier."
+    },
+    "rollback_instructions": {
+      "type": "string",
+      "description": "Concrete steps for restoring the rollback ref."
+    },
+    "design_path": {
+      "type": "string",
+      "description": "Validated design path. Defaults to game-design.json."
+    },
+    "output_path": {
+      "type": "string",
+      "description": "Manifest path. Defaults to game-release-<version>.json."
+    },
+    "notes": {
+      "type": "string",
+      "description": "Optional release notes."
+    }
+  },
+  "required": [
+    "release_version",
+    "artifact_paths",
+    "evidence_paths",
+    "rollback_ref",
+    "rollback_instructions"
+  ]
+}
+```
+
+来源：[`packages/experimental/tool-game-team/src/index.ts`](../packages/experimental/tool-game-team/src/index.ts)
+
+### `game_team_start`
+
+校验一份游戏设计，然后创建或恢复其持久多智能体开发 roster 与依赖任务图。
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "file_path": {
+      "type": "string",
+      "description": "Game design JSON path, normally game-design.json."
+    }
+  },
+  "required": [
+    "file_path"
+  ]
+}
+```
+
+来源：[`packages/experimental/tool-game-team/src/index.ts`](../packages/experimental/tool-game-team/src/index.ts)
+
+该启动流程在 Team 变更前校验项目相对的版本 1 设计，然后创建或恢复已启用的角色 profile 与已配置的依赖 DAG。稳定角色名与任务 subject 让重复调用恢复持久前缀，而不是创建副本；发布与反馈工具沿用同一份已记录的 Team 状态。
 
 <a id="deepseek-aidsh-tool-todo"></a>
 

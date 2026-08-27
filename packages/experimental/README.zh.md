@@ -8,5 +8,7 @@
 |---|---|---|
 | `agent-team/` | 隐式 root Agent Teams roster、持久 peer mailbox、共享任务 DAG 与运行时协调 | `ctx.agentTeams` |
 | `tool-agent-team/` | 按 Agent 作用域提供的 Agent Teams 模型工具与协作指引 | — |
+| `tool-game-design/` | 带版本的游戏设计规范校验与模型工作流指引 | — |
+| `tool-game-team/` | 把已校验设计启动为持久游戏开发 roster 与任务 DAG | — |
 
 [子树规则](AGENTS.md)规定依赖隔离、发布排除与 promotion。

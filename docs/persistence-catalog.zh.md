@@ -411,6 +411,42 @@ export type SessionEvent<T extends SessionEventType = SessionEventType> = {
 
 来源：[`packages/feedback/command-feedback/src/index.ts:62`](../packages/feedback/command-feedback/src/index.ts)
 
+### `game-team/*`
+
+<a id="game-teamfallback--log-only"></a>
+
+#### `game-team/fallback` — log-only
+
+```ts persistence-catalog
+/** Whole latest fallback activation, stored in the Team Lead Session. */
+'game-team/fallback': {
+  version: 1
+  memberId: SessionId
+  role: GameTeamRoleKey
+  route: GameTeamModelRoute
+  reason: 'request-error' | 'manual'
+  failureCode?: string
+}
+```
+
+来源：[`packages/experimental/tool-game-team/src/index.ts:114`](../packages/experimental/tool-game-team/src/index.ts)
+
+<a id="game-teammember-profile--log-only"></a>
+
+#### `game-team/member-profile` — log-only
+
+```ts persistence-catalog
+/** Role controls sampled after one teammate is created, stored in the Team Lead Session. */
+'game-team/member-profile': {
+  version: 1
+  memberId: SessionId
+  role: GameTeamRoleKey
+  profile: GameTeamRoleProfile
+}
+```
+
+来源：[`packages/experimental/tool-game-team/src/index.ts:107`](../packages/experimental/tool-game-team/src/index.ts)
+
 ### `goal/*`
 
 <a id="goalchange--log-only"></a>
@@ -516,7 +552,7 @@ export type SessionEvent<T extends SessionEventType = SessionEventType> = {
 'permission/preset': { preset: string }
 ```
 
-来源：[`packages/interaction/permission-presets/src/index.ts:50`](../packages/interaction/permission-presets/src/index.ts)
+来源：[`packages/interaction/permission-presets/src/index.ts:58`](../packages/interaction/permission-presets/src/index.ts)
 
 ### `plan/*`
 
@@ -725,7 +761,7 @@ export type SessionEvent<T extends SessionEventType = SessionEventType> = {
 
 类型：[TeamId](subsystems/agent-team.zh.md) · [TeamMemberSnapshot](subsystems/agent-team.zh.md)
 
-来源：[`packages/experimental/agent-team/src/types.ts:206`](../packages/experimental/agent-team/src/types.ts)
+来源：[`packages/experimental/agent-team/src/types.ts:209`](../packages/experimental/agent-team/src/types.ts)
 
 <a id="teammessagedelivered--log-only"></a>
 
@@ -743,7 +779,7 @@ export type SessionEvent<T extends SessionEventType = SessionEventType> = {
 
 类型：[TeamId](subsystems/agent-team.zh.md) · [TeamMessageId](subsystems/agent-team.zh.md)
 
-来源：[`packages/experimental/agent-team/src/types.ts:212`](../packages/experimental/agent-team/src/types.ts)
+来源：[`packages/experimental/agent-team/src/types.ts:215`](../packages/experimental/agent-team/src/types.ts)
 
 <a id="teammessagequeued--log-only"></a>
 
@@ -756,7 +792,7 @@ export type SessionEvent<T extends SessionEventType = SessionEventType> = {
 
 类型：[TeamId](subsystems/agent-team.zh.md) · [TeamMessageSnapshot](subsystems/agent-team.zh.md)
 
-来源：[`packages/experimental/agent-team/src/types.ts:210`](../packages/experimental/agent-team/src/types.ts)
+来源：[`packages/experimental/agent-team/src/types.ts:213`](../packages/experimental/agent-team/src/types.ts)
 
 <a id="teamtask--log-only"></a>
 
@@ -769,7 +805,7 @@ export type SessionEvent<T extends SessionEventType = SessionEventType> = {
 
 类型：[TeamId](subsystems/agent-team.zh.md) · [TeamTaskSnapshot](subsystems/agent-team.zh.md)
 
-来源：[`packages/experimental/agent-team/src/types.ts:208`](../packages/experimental/agent-team/src/types.ts)
+来源：[`packages/experimental/agent-team/src/types.ts:211`](../packages/experimental/agent-team/src/types.ts)
 
 ### `todo/*`
 

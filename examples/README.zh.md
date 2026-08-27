@@ -8,6 +8,10 @@
 
 通过通用 MCP 客户端连接受支持第三方记忆服务器的可选 overlay。详见[记忆示例参考](mcp-memory/README.zh.md)。
 
+## godot-game-design
+
+可复用的 Godot 游戏开发平台 overlay：组合 Kimi 主路由、DeepSeek 视觉评审、Godot MCP Toolkit、带版本设计校验器和确定性验收证据。通过独立的 DSH 与 Godot 进程单元，多个项目仓库可以并发运行且不共享项目状态。详见 [Godot 游戏开发教程](godot-game-design/README.zh.md)。
+
 ## headless-agent
 
 非交互式 agent（智能体）：接受一项任务并运行，然后以选定的机器可读或人类可读格式输出结果。详见[无头示例参考](headless-agent/README.zh.md)。

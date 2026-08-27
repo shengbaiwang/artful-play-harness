@@ -1,0 +1,19 @@
+- id: agent-default-model
+  config:
+    provider: game-design-mock
+    model: game-design-mock
+
+# The community bridge has its own installation and editor-connection tests.
+- id: mcp-godot
+  disabled: true
+
+# Headless composition validates the model-facing platform without Web routes.
+- id: ui-game-design
+  disabled: true
+
+- id: game-preview-godot
+  disabled: true
+
+- insert:
+    - id: game-design-mock-llm
+      name: './godot-game-design-fixtures/game-design-mock-llm.ts'

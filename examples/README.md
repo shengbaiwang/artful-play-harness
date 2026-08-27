@@ -8,6 +8,10 @@ Runnable demonstrations of the main DeepSeek Harness interfaces and extension po
 
 Optional overlays that connect supported third-party memory servers through the generic MCP client. See the [memory example reference](mcp-memory/README.md).
 
+## godot-game-design
+
+A reusable Godot game-development platform overlay combining a Kimi main route, DeepSeek vision review, the Godot MCP Toolkit, a versioned design validator, and deterministic acceptance evidence. Separate DSH and Godot process cells let multiple project repositories run concurrently without sharing project state. See the [Godot game-development tutorial](godot-game-design/README.md).
+
 ## headless-agent
 
 A non-interactive agent that accepts one task, runs it, and emits a selected machine-readable or human-readable output format. See the [headless example reference](headless-agent/README.md).

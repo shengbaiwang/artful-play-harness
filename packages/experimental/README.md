@@ -8,5 +8,7 @@ This group contains prototypes and internal-only Cordis plugins that use the rep
 |---|---|---|
 | `agent-team/` | Implicit-root Agent Teams roster, durable peer mailbox, shared task DAG, and runtime coordination | `ctx.agentTeams` |
 | `tool-agent-team/` | Scoped model-facing Agent Teams tools and collaboration guidance | — |
+| `tool-game-design/` | Versioned game-design specification validation and model workflow guidance | — |
+| `tool-game-team/` | Validated-design bootstrap into a durable game-development roster and task DAG | — |
 
 The [subtree rules](AGENTS.md) define dependency isolation, release exclusion, and promotion.

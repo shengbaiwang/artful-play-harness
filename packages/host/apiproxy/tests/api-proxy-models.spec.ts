@@ -55,6 +55,13 @@ class CatalogAdapter extends LlmAdapter {
       provider,
       id: model,
       name: model,
+      ...provider === 'deepseek-official' && model === 'deepseek-chat'
+        ? {
+          inputModalities: ['text', 'image'] as const,
+          context: { contextWindow: 64_000 },
+          defaultMaxTokens: 8_192,
+        }
+        : {},
       ...this.reasoning === undefined ? {} : { reasoning: this.reasoning },
     })
   }
@@ -285,7 +292,14 @@ describe('Web session model selection', () => {
       id: 'deepseek-official',
       name: 'DeepSeek',
       models: [
-        { id: 'deepseek-chat', name: 'DeepSeek Chat', reasoning: REASONING },
+        {
+          id: 'deepseek-chat',
+          name: 'DeepSeek Chat',
+          inputModalities: ['text', 'image'],
+          contextWindow: 64_000,
+          maxTokens: 8_192,
+          reasoning: REASONING,
+        },
         {
           id: 'deepseek-reasoner',
           name: 'DeepSeek Reasoner',

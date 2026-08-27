@@ -1,0 +1,114 @@
+{
+  "version": 1,
+  "game": {
+    "title": "Pulse Forge",
+    "audience": "Players who enjoy short timing and risk-reward loops",
+    "platforms": ["desktop"],
+    "targetExperience": "Build readable pressure, choose when to bank, and stabilize three cycles in under three minutes.",
+    "sessionMinutes": { "min": 1, "max": 3 }
+  },
+  "pillars": [
+    {
+      "id": "readable-pressure",
+      "name": "Readable pressure",
+      "playerPromise": "Every action makes the current risk and next safe choice obvious.",
+      "evidence": ["Charge, banked energy, and cycle count remain visible together."]
+    },
+    {
+      "id": "meaningful-bank",
+      "name": "Meaningful bank timing",
+      "playerPromise": "Banking early is safe while waiting earns a larger visible total.",
+      "evidence": ["Bank accepts charge values three through five and rejects lower values."]
+    }
+  ],
+  "coreLoop": [
+    {
+      "id": "build-charge",
+      "mechanicId": "charge-pressure",
+      "playerAction": "Press Space or CHARGE.",
+      "systemResponse": "Increase charge by one up to five.",
+      "feedback": "Update the charge counter and pressure message immediately.",
+      "reward": "Unlock banking at three charge."
+    },
+    {
+      "id": "bank-cycle",
+      "mechanicId": "bank-energy",
+      "playerAction": "Press Enter or BANK.",
+      "systemResponse": "Move current charge into banked energy and advance a cycle.",
+      "feedback": "Reset charge, advance the cycle counter, and show success or rejection.",
+      "reward": "Complete the prototype after three successful banks."
+    }
+  ],
+  "mechanics": [
+    {
+      "id": "charge-pressure",
+      "name": "Charge pressure",
+      "pillarIds": ["readable-pressure"],
+      "playerAction": "Charge one unit.",
+      "systemResponse": "Clamp charge at five.",
+      "feedback": "The main status line changes on the same input.",
+      "failureStates": ["Input after victory has no effect."],
+      "verification": ["Press charge six times and observe charge remains five."]
+    },
+    {
+      "id": "bank-energy",
+      "name": "Bank energy",
+      "pillarIds": ["readable-pressure", "meaningful-bank"],
+      "playerAction": "Bank accumulated charge.",
+      "systemResponse": "Reject below three; otherwise add charge, reset it, and advance the cycle.",
+      "feedback": "A distinct rejection, stabilization, or victory message appears.",
+      "failureStates": ["Banking below threshold changes no counters."],
+      "verification": ["Run the deterministic headless playtest.", "Bank at two charge and confirm rejection."]
+    }
+  ],
+  "milestones": [
+    {
+      "id": "vertical-slice",
+      "name": "Playable vertical slice",
+      "budgetHours": 8,
+      "acceptance": ["Headless playtest passes.", "All controls and state fit at 960 by 540.", "One victory loop completes without errors."]
+    }
+  ],
+  "visualChecks": [
+    {
+      "id": "default-hierarchy",
+      "description": "Initial 960 by 540 screen",
+      "evidenceFile": "evidence/default-screen.png",
+      "expected": "Title, promise, three state counters, controls, and both actions are readable without clipping."
+    },
+    {
+      "id": "victory-feedback",
+      "description": "Screen after the third bank",
+      "evidenceFile": "evidence/victory-screen.png",
+      "expected": "The stable-forge result is visually distinct and all final counters remain visible."
+    }
+  ],
+  "playtests": [
+    {
+      "id": "three-cycle-win",
+      "scenario": "Complete the minimum-charge route.",
+      "steps": ["Charge three times.", "Bank once.", "Repeat for three cycles."],
+      "assertions": ["Every bank succeeds.", "Final banked energy equals nine.", "Victory becomes true only after cycle three."]
+    },
+    {
+      "id": "reject-early-bank",
+      "scenario": "Attempt to bank too early.",
+      "steps": ["Charge twice.", "Bank once."],
+      "assertions": ["Bank rejects.", "Charge remains two.", "Cycle remains zero."]
+    }
+  ],
+  "successMetrics": [
+    {
+      "id": "deterministic-pass",
+      "measurement": "Headless state-machine assertions",
+      "threshold": "All assertions pass with exit code 0.",
+      "source": "playtest"
+    },
+    {
+      "id": "screen-legibility",
+      "measurement": "Vision review of default and victory evidence",
+      "threshold": "No clipping and every required state/control label is readable.",
+      "source": "inspection"
+    }
+  ]
+}

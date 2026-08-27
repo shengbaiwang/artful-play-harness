@@ -60,6 +60,8 @@ import * as ToolSessionQuery from '@deepseek-ai/dsh-tool-session-query'
 import * as ToolTasks from '@deepseek-ai/dsh-tool-jobs'
 import type TeamService from '@deepseek-ai/dsh-experimental-agent-team'
 import * as ToolTeam from '@deepseek-ai/dsh-experimental-tool-agent-team'
+import * as ToolGameDesign from '@deepseek-ai/dsh-experimental-tool-game-design'
+import * as ToolGameTeam from '@deepseek-ai/dsh-experimental-tool-game-team'
 import * as ToolTodo from '@deepseek-ai/dsh-tool-todo'
 import * as ToolSubagent from '@deepseek-ai/dsh-tool-subagent'
 import * as ToolWeb from '@deepseek-ai/dsh-tool-web'
@@ -560,6 +562,63 @@ const TOOL_PACKAGES: ToolPackage[] = [
     scope: ctx => catalogChildScopes.get(ctx) as Agent,
     note:
       'All ten tools are scoped to implicit Team Leads and durable teammates. The shipped dsh-base bundle keeps the package disabled; the documented Agent Teams profile patch enables it while disabling the legacy continuable-child control names.',
+  },
+  {
+    pkg: '@deepseek-ai/dsh-experimental-tool-game-design',
+    dir: 'tool-game-design',
+    source: 'packages/experimental/tool-game-design/src/index.ts',
+    requires: ['ctx.tools', 'ctx.systemPrompt', 'ctx.fs', 'an owning Agent Session'],
+    writes: ['tool/call', 'tool/result'],
+    async mount(ctx) {
+      await ctx.plugin(LocalFileSystem)
+      await ctx.plugin(ToolGameDesign, { maxDesignBytes: 1_048_576, maxIssues: 200 })
+    },
+    note:
+      'Document validity covers versioned design completeness and references only; Godot behavior and saved visual evidence require independent checks.',
+  },
+  {
+    pkg: '@deepseek-ai/dsh-experimental-tool-game-team',
+    dir: 'tool-game-team',
+    source: 'packages/experimental/tool-game-team/src/index.ts',
+    requires: ['ctx.tools', 'ctx.systemPrompt', 'ctx.fs', 'ctx.agentTeams', 'an exact Team Lead with a project working directory'],
+    writes: ['tool/call', 'fs/observed', 'team/member', 'team/message/queued', 'team/message/delivered', 'team/task', 'tool/result'],
+    async mount(ctx) {
+      await ctx.plugin(AgentRegistry)
+      await ctx.plugin(SessionStore)
+      await ctx.plugin(LocalFileSystem)
+      const session = ctx.sessions.create(SessionId('tool-catalog-game-team-lead'), {
+        meta: { cwd: '/tool-catalog-game-team' },
+      })
+      let agent!: Agent
+      const membership = {
+        get root() { return agent },
+        id: session.id,
+        role: 'lead' as const,
+        name: 'lead',
+      }
+      ctx.provide('agentTeams', {
+        tryMembership: (candidate: Agent) => candidate === agent ? membership : undefined,
+        membership: (candidate: Agent) => {
+          if (candidate !== agent) throw new Error('tool-catalog game team accepts only its exact Lead')
+          return membership
+        },
+      } as unknown as TeamService)
+      await ctx.plugin(Object.assign((inner: Context) => {
+        agent = {
+          id: session.id,
+          session,
+          options: {},
+          status: 'idle',
+        } as unknown as Agent
+        Object.assign(agent, { ctx: createScope(inner, agent).ctx })
+        inner.agents.register(agent)
+      }, { inject: ['tools', 'systemPrompt', 'agents', 'agentTeams'] }))
+      await ctx.plugin(ToolGameTeam, { provider: 'spawn', context: 'fresh', maxDesignBytes: 1_048_576 })
+      catalogChildScopes.set(ctx, agent)
+    },
+    scope: ctx => catalogChildScopes.get(ctx) as Agent,
+    note:
+      'The bootstrap validates a project-relative version-1 design before Team mutation, then creates or resumes the enabled role profiles and configured dependency DAG. Stable role names and task subjects make repeated calls recover a durable prefix rather than duplicate it; release and feedback tools preserve the same logged Team state.',
   },
   {
     pkg: '@deepseek-ai/dsh-tool-todo',

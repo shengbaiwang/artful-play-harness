@@ -10,6 +10,12 @@ DeepSeek Harness（`dsh`）是由 [DeepSeek AI](https://deepseek.com) 开发的�
 
 DeepSeek Harness 目前处于 _开发者预览_ 阶段，正在快速迭代。**未来将出现破坏兼容性的变更。**
 
+## 实验性游戏开发
+
+源码树包含一个按需启用的 [Godot 游戏开发预览](examples/godot-game-design/README.zh.md)，组合了持久 Agent Team、确定性模拟、隔离的可玩 Web 导出、玩家授权的证据采集、反馈路由和发布清单。它不属于已发布 profile，需要源码检出目录以及文档列出的 Godot 与模型提供方前置条件。
+
+[游戏开发子系统参考](docs/subsystems/game-development.zh.md)定义可复用平台职责，并将游戏专属规则、项目和资产保留在 Harness 包之外。
+
 <a id="run"></a>
 
 ## 运行

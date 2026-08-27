@@ -10,6 +10,12 @@ It uses an architecture where **everything is a plugin**, and is powered by [Cor
 
 DeepSeek Harness is currently in _developer preview_ and is iterating rapidly. **THERE WILL BE COMPATIBILITY-BREAKING CHANGES.**
 
+## Experimental game development
+
+The source tree includes an opt-in [Godot game-development preview](examples/godot-game-design/README.md) that composes a durable Agent Team, deterministic simulation, an isolated playable Web export, player-authorized evidence capture, feedback routing, and release manifests. It is not part of the published profiles and requires a source checkout plus the documented Godot and model-provider prerequisites.
+
+The [game-development subsystem reference](docs/subsystems/game-development.md) defines the reusable platform responsibilities and keeps game-specific rules, projects, and assets outside the Harness packages.
+
 ## Run
 
 ### Run from `npm`

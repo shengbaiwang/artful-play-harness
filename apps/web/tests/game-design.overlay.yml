@@ -1,0 +1,21 @@
+- insert:
+    - id: agent-team
+      name: '@deepseek-ai/dsh-experimental-agent-team'
+    - id: tool-game-team
+      name: '@deepseek-ai/dsh-experimental-tool-game-team'
+    - id: game-preview-godot
+      name: '@deepseek-ai/dsh-game-preview-godot'
+      config:
+        command: !!js process.env.DSH_GAME_PREVIEW_TEST_COMMAND
+        preset: Web
+        exportMode: release
+        timeoutMs: 10000
+        graceMs: 100
+        maxOutputBytes: 65536
+        maxBuilds: 2
+        evidenceDirectory: evidence/playtests
+        maxEvidenceBytes: 131072
+    - id: ui-game-design
+      name: '@deepseek-ai/dsh-client-ui-game-design'
+    - id: ui-game-team
+      name: '@deepseek-ai/dsh-client-ui-game-team'

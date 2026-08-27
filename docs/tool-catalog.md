@@ -38,6 +38,8 @@ This table connects model-visible tool names to the plugin package and service s
 | `@deepseek-ai/dsh-tool-subagent-report` | `report` | `ctx.subagents`, `ctx.systemPrompt`, `a live continuable in-process child Agent` | `tool/call`, `tool/result`, `a user-role message in the direct parent session` | - | Registered per continuable in-process child rather than globally, so this schema is visible only inside such a child and survives its global `toolFilter`. The same contribution installs the child-scoped `tool:report` prompt section, which this catalog does not render. The parent-facing `send_message` tool is installed independently. |
 | `@deepseek-ai/dsh-tool-jobs` | `job_kill`, `job_list`, `job_output` | `ctx.tools`, `ctx.jobs`, `ctx.systemPrompt` | `tool/call`, `tool/result`, `user/message via agent.inject() for background completion notices` | - | The kind-agnostic background-job controller: background bash commands, PTY sends, and subagents are read, listed, and killed through the same three tools. Loading the plugin attaches the controller that arms producers' `ctx.jobs.start()`. |
 | `@deepseek-ai/dsh-experimental-tool-agent-team` | `followup_task`, `interrupt_agent`, `list_agents`, `send_message`, `spawn_teammate`, `team_task_create`, `team_task_get`, `team_task_list`, `team_task_update`, `wait_agent` | `ctx.tools`, `ctx.systemPrompt`, `ctx.agentTeams`, `an exact live Team member Agent` | `tool/call`, `team/member`, `team/message/queued`, `team/message/delivered`, `team/task`, `tool/result` | - | All ten tools are scoped to implicit Team Leads and durable teammates. The shipped dsh-base bundle keeps the package disabled; the documented Agent Teams profile patch enables it while disabling the legacy continuable-child control names. |
+| `@deepseek-ai/dsh-experimental-tool-game-design` | `game_capture_read`, `game_design_validate`, `game_playtest_read` | `ctx.tools`, `ctx.systemPrompt`, `ctx.fs`, `an owning Agent Session` | `tool/call`, `tool/result` | - | Document validity covers versioned design completeness and references only; Godot behavior and saved visual evidence require independent checks. |
+| `@deepseek-ai/dsh-experimental-tool-game-team` | `game_feedback_route`, `game_idea_start`, `game_release_prepare`, `game_team_start` | `ctx.tools`, `ctx.systemPrompt`, `ctx.fs`, `ctx.agentTeams`, `an exact Team Lead with a project working directory` | `tool/call`, `fs/observed`, `team/member`, `team/message/queued`, `team/message/delivered`, `team/task`, `tool/result` | - | The bootstrap validates a project-relative version-1 design before Team mutation, then creates or resumes the enabled role profiles and configured dependency DAG. Stable role names and task subjects make repeated calls recover a durable prefix rather than duplicate it; release and feedback tools preserve the same logged Team state. |
 | `@deepseek-ai/dsh-tool-todo` | `todo_write` | `ctx.tools`, `owning Agent session` | `tool/call`, `todo/write`, `tool/result` | - | todo_write is session-owned state; UIs render the latest todo/write event as a checklist. `allowParallelInProgress` is required with no default, so the catalog states its choice: `true`, whose description invites several `in_progress` items. A deployment choosing `false` receives the same tool with a description asking for exactly one active task. |
 | `@deepseek-ai/dsh-tool-workflow` | `workflow` | `ctx.tools`, `ctx.workflowEngine`, `ctx.systemPrompt`, `a calling Agent (exec.agent parents the script children)` | `tool/call`, `tool/result` | - | - |
 | `@deepseek-ai/dsh-tool-web` | `web_fetch`, `web_search` | `ctx.tools`, `ctx.web`, `ctx.systemPrompt` | `tool/call`, `tool/result` | - | web_search and web_fetch keep provider selection behind ctx.web so model-visible schemas stay stable across backend swaps. |
@@ -2023,6 +2025,198 @@ Wait for the next teammate status, mailbox, or shared-task change after this cal
 Source: [`packages/experimental/tool-agent-team/src/index.ts`](../packages/experimental/tool-agent-team/src/index.ts)
 
 All ten tools are scoped to implicit Team Leads and durable teammates. The shipped dsh-base bundle keeps the package disabled; the documented Agent Teams profile patch enables it while disabling the legacy continuable-child control names.
+
+<a id="deepseek-aidsh-experimental-tool-game-design"></a>
+
+## `@deepseek-ai/dsh-experimental-tool-game-design`
+
+### `game_capture_read`
+
+Read and validate one browser screenshot or recording sidecar and verify its project media file.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "file_path": {
+      "type": "string",
+      "description": "Capture sidecar JSON path. Defaults to evidence/captures/latest.json."
+    }
+  }
+}
+```
+
+Source: [`packages/experimental/tool-game-design/src/index.ts`](../packages/experimental/tool-game-design/src/index.ts)
+
+### `game_design_validate`
+
+Validate a version-1 game-design.json and report actionable design, reference, evidence, and acceptance gaps.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "file_path": {
+      "type": "string",
+      "description": "Design JSON path, normally game-design.json."
+    }
+  },
+  "required": [
+    "file_path"
+  ]
+}
+```
+
+Source: [`packages/experimental/tool-game-design/src/index.ts`](../packages/experimental/tool-game-design/src/index.ts)
+
+### `game_playtest_read`
+
+Read and validate one browser playtest record, including player judgment, state, logs, and performance.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "file_path": {
+      "type": "string",
+      "description": "Evidence JSON path. Defaults to evidence/playtests/latest.json."
+    }
+  }
+}
+```
+
+Source: [`packages/experimental/tool-game-design/src/index.ts`](../packages/experimental/tool-game-design/src/index.ts)
+
+Document validity covers versioned design completeness and references only; Godot behavior and saved visual evidence require independent checks.
+
+<a id="deepseek-aidsh-experimental-tool-game-team"></a>
+
+## `@deepseek-ai/dsh-experimental-tool-game-team`
+
+### `game_feedback_route`
+
+Route one validated fail or mixed browser playtest into durable gameplay correction and independent QA re-test tasks.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "file_path": {
+      "type": "string",
+      "description": "Playtest JSON path. Defaults to evidence/playtests/latest.json."
+    }
+  }
+}
+```
+
+Source: [`packages/experimental/tool-game-team/src/index.ts`](../packages/experimental/tool-game-team/src/index.ts)
+
+### `game_idea_start`
+
+Turn one raw game idea into a durable designer-owned intake that must produce a validated game-design.json before full team bootstrap.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "idea": {
+      "type": "string",
+      "description": "The user's raw game idea as product intent."
+    },
+    "design_path": {
+      "type": "string",
+      "description": "Target design JSON path. Defaults to game-design.json."
+    }
+  },
+  "required": [
+    "idea"
+  ]
+}
+```
+
+Source: [`packages/experimental/tool-game-team/src/index.ts`](../packages/experimental/tool-game-team/src/index.ts)
+
+### `game_release_prepare`
+
+Write or recover one immutable versioned game-delivery manifest after upstream development and QA tasks complete.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "release_version": {
+      "type": "string",
+      "description": "Version label used in the immutable manifest."
+    },
+    "artifact_paths": {
+      "type": "array",
+      "description": "Project-relative files delivered by this version.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "evidence_paths": {
+      "type": "array",
+      "description": "Project-relative acceptance evidence files for this version.",
+      "items": {
+        "type": "string"
+      }
+    },
+    "rollback_ref": {
+      "type": "string",
+      "description": "Recoverable source-control ref or prior artifact identifier."
+    },
+    "rollback_instructions": {
+      "type": "string",
+      "description": "Concrete steps for restoring the rollback ref."
+    },
+    "design_path": {
+      "type": "string",
+      "description": "Validated design path. Defaults to game-design.json."
+    },
+    "output_path": {
+      "type": "string",
+      "description": "Manifest path. Defaults to game-release-<version>.json."
+    },
+    "notes": {
+      "type": "string",
+      "description": "Optional release notes."
+    }
+  },
+  "required": [
+    "release_version",
+    "artifact_paths",
+    "evidence_paths",
+    "rollback_ref",
+    "rollback_instructions"
+  ]
+}
+```
+
+Source: [`packages/experimental/tool-game-team/src/index.ts`](../packages/experimental/tool-game-team/src/index.ts)
+
+### `game_team_start`
+
+Validate one game design, then create or resume its durable multi-agent development roster and dependency task graph.
+
+```json
+{
+  "type": "object",
+  "properties": {
+    "file_path": {
+      "type": "string",
+      "description": "Game design JSON path, normally game-design.json."
+    }
+  },
+  "required": [
+    "file_path"
+  ]
+}
+```
+
+Source: [`packages/experimental/tool-game-team/src/index.ts`](../packages/experimental/tool-game-team/src/index.ts)
+
+The bootstrap validates a project-relative version-1 design before Team mutation, then creates or resumes the enabled role profiles and configured dependency DAG. Stable role names and task subjects make repeated calls recover a durable prefix rather than duplicate it; release and feedback tools preserve the same logged Team state.
 
 <a id="deepseek-aidsh-tool-todo"></a>
 

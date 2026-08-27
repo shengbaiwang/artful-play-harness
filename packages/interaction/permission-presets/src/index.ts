@@ -13,6 +13,7 @@
 import { Context, Service } from '@deepseek-ai/cordis'
 import z from '@deepseek-ai/schemastery'
 import { z as zod } from 'zod'
+import type {} from '@deepseek-ai/dsh-agent'
 import type { Session, SessionEvent } from '@deepseek-ai/dsh-session'
 import type { SandboxMode } from '@deepseek-ai/dsh-sandbox'
 import { SANDBOX_MODES, effectiveSandboxMode, setSandboxMode } from '@deepseek-ai/dsh-sandbox-policy'
@@ -32,6 +33,13 @@ import type { PermissionSelect, PresetOption } from './types.ts'
 // keeps the module edge in the emitted index.d.ts, so aggregate programs
 // consuming the declarations still receive the SessionProjectionMap merge.
 export type * from './types.ts'
+
+declare module '@deepseek-ai/dsh-agent' {
+  interface AgentOptions {
+    /** Permission preset pinned before this Agent starts; omission uses the user default. */
+    permissionPreset?: string
+  }
+}
 
 declare module '@deepseek-ai/cordis' {
   interface Context {
@@ -235,6 +243,10 @@ export class PermissionPresetService extends Service {
 
     ctx.on('session/created', (session) => {
       this.pinInitialPermission(session)
+    })
+    ctx.on('agent/created', ({ agent }) => {
+      const preset = agent.options.permissionPreset
+      if (preset !== undefined) this.set(agent.session, preset)
     })
     for (const session of ctx.sessions.list()) {
       this.pinInitialPermission(session)

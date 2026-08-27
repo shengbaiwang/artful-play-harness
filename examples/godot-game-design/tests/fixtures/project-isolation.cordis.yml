@@ -1,0 +1,27 @@
+- id: agent-default-model
+  config:
+    provider: game-project-isolation-mock
+    model: game-project-isolation-mock
+
+- id: mcp-godot
+  disabled: false
+  config:
+    serverName: godot
+    transport: stdio
+    command: !!js process.execPath
+    args:
+      - !!js process.env.DSH_GAME_PROJECT_MCP_FIXTURE
+    env: {}
+    cwd: !!js process.cwd()
+    failOnStartupError: true
+
+# Project isolation runs through the headless profile and has no Web server.
+- id: ui-game-design
+  disabled: true
+
+- id: game-preview-godot
+  disabled: true
+
+- insert:
+    - id: game-project-isolation-mock-llm
+      name: './godot-game-design-fixtures/project-isolation-mock-llm.ts'

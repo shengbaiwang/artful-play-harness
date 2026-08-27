@@ -1,0 +1,99 @@
+# Shared platform overlay for one isolated Godot project process. Launch DSH
+# from the game project root; parallel projects use separate DSH and Godot
+# processes while reusing this file unchanged.
+
+- id: llm-pi-ai
+  config:
+    providers:
+      moonshotai:
+        apiKeyEnv: MOONSHOT_API_KEY
+
+- id: agent-default-model
+  config:
+    provider: moonshotai
+    model: !!js process.env.DSH_KIMI_MODEL ?? 'kimi-k3'
+
+- id: tool-subagent-control
+  disabled: true
+
+- id: tool-subagent-report
+  disabled: true
+
+- insert:
+    - id: agent-team
+      name: '@deepseek-ai/dsh-experimental-agent-team'
+
+    - id: tool-agent-team
+      name: '@deepseek-ai/dsh-experimental-tool-agent-team'
+
+    - id: tool-game-team
+      name: '@deepseek-ai/dsh-experimental-tool-game-team'
+      config:
+        provider: spawn
+        context: fresh
+        maxDesignBytes: 1048576
+        maxEvidenceBytes: 131072
+        maxIdeaChars: 16384
+        maxReleaseEntries: 64
+        maxReleaseTextChars: 16384
+        maxReleaseManifestBytes: 1048576
+
+    - id: game-preview-godot
+      name: '@deepseek-ai/dsh-game-preview-godot'
+      config:
+        command: !!js "process.env.DSH_GODOT_COMMAND ?? (process.platform === 'darwin' ? '/Applications/Godot.app/Contents/MacOS/Godot' : 'godot')"
+        preset: Web
+        exportMode: release
+        bundledExample: !!js process.env.DSH_GAME_PROJECT_KIND === 'bundled-example'
+        timeoutMs: 120000
+        graceMs: 2000
+        maxOutputBytes: 65536
+        maxBuilds: 2
+        evidenceDirectory: evidence/playtests
+        maxEvidenceBytes: 131072
+        captureDirectory: evidence/captures
+        maxScreenshotBytes: 8388608
+        maxRecordingBytes: 67108864
+        maxRecordingDurationMs: 300000
+
+    - id: ui-game-design
+      name: '@deepseek-ai/dsh-client-ui-game-design'
+
+    - id: ui-game-team
+      name: '@deepseek-ai/dsh-client-ui-game-team'
+
+    - id: tool-game-design
+      name: '@deepseek-ai/dsh-experimental-tool-game-design'
+      config:
+        maxDesignBytes: 1048576
+        maxIssues: 200
+        maxEvidenceBytes: 131072
+        maxCaptureBytes: 131072
+
+    - id: mcp-godot
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: godot
+        transport: stdio
+        command: godot-mcp-server
+        cwd: !!js process.cwd()
+        env:
+          GODOT_MCP_PROJECT_PATH: !!js process.cwd()
+          GODOT_MCP_READ_ONLY: !!js process.env.DSH_GODOT_MCP_READ_ONLY ?? '1'
+        failOnStartupError: false
+
+    - id: tool-visual-review
+      name: '@deepseek-ai/dsh-tool-subagent'
+      config:
+        provider: spawn
+        toolName: review_game_visuals
+        backgroundMode: one-shot
+        enableRunInBackground: false
+        maxDepth: 1
+        agentOptions:
+          provider: deepseek-official
+          model: deepseek-v4-flash-vision-exp
+        persona: >-
+          Review supplied game screenshots as visual evidence. Report observable hierarchy,
+          readability, feedback, clipping, contrast, and mismatches against the named check.
+          Do not modify the design or project, and do not claim facts absent from the image.

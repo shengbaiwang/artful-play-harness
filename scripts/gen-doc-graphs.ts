@@ -68,6 +68,7 @@ const GROUP_ORDER = [
   'typert',
   'goal',
   'experimental',
+  'game',
   'process',
   'bash',
   'pty',

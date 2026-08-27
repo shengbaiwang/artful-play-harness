@@ -49,6 +49,10 @@ Here are some core packages that contribute to the Cordis tree.
 | [`core/agent-loop`](subsystems/core.md) | The default driver implementing that interface | `ctx.agentLoop` |
 | [`core/scope`](subsystems/scope.md) | The per-agent scoped-registration primitive | library, no key |
 | [`llm/llm`](subsystems/llm-streaming.md) | Message and stream vocabulary plus the adapter seam | `ctx.llm` |
+| [`game/game-simulation`](subsystems/game-simulation.md) | Engine-neutral execution mechanics for game-owned rule adapters | library, no key |
+| [`game/playtest-evidence`](subsystems/game-development.md) | Engine-neutral player judgment and bounded preview observation format | library, no key |
+| [`game/game-preview-godot`](subsystems/game-development.md) | Godot Web build and project-evidence Host adapter | Web/subprocess consumer |
+| [`experimental/tool-game-team`](subsystems/game-development.md) | Validated game design to durable Agent Team roster and task DAG | `ctx.agentTeams`/`ctx.tools` consumer |
 
 ## Events
 
@@ -121,6 +125,9 @@ New behavior attaches to a documented extension point. Changing the loop itself 
 | Intercept a request, tool, or turn | use its `agent/*` or `tools/*` event; `agent/turn-stopping` stops a turn |
 | Add model-facing context | call `agent.inject()`; it lands in the next admitted request |
 | Add UI or editor integration | drive `ctx.agents` and render from `session/event` |
+| Add reusable game simulation mechanics | implement `SimulationRules` over `game/game-simulation`; keep gameplay and engine presentation in the game adapter |
+| Add a game preview engine | implement a Host build/evidence adapter and compose it with a browser Client; keep per-game rules outside both |
+| Start a reusable game-development team | consume `ctx.agentTeams` from a separate tool plugin; validate project input before roster or task mutation |
 | Add a Web Client Chat node | register a `ConversationNodeDefinition` + keyed renderer |
 | Add durable session state | extend `SessionEventMap`; render and replay from the log |
 | Generate session titles | register the sole `ctx.sessionTitle` provider |

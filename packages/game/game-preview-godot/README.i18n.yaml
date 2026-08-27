@@ -1,0 +1,6 @@
+# Bilingual-pair consistency record (docs/i18n/README.md): the git blob hash of each
+# side as of the last confirmed-consistent state. Both languages carry equal authority;
+# after editing either side, bring the other along and re-record with:
+#   pnpm run verify-translation-pairing --write packages/game/game-preview-godot/README.md
+README.md: ff6417195e2b4ff842f55a4226f4032f91503611
+README.zh.md: caaf7f6f1a7e7960286508449bcd45c5aca0299b

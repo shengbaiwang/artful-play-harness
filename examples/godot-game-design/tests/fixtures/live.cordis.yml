@@ -1,0 +1,3 @@
+# The live-model smoke exercises DSH validation; Godot bridge coverage runs with the editor acceptance checks.
+- id: mcp-godot
+  disabled: true

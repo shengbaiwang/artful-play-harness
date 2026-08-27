@@ -1,0 +1,7 @@
+{
+  "name": "dsh-example-godot-game-design",
+  "private": true,
+  "version": "0.0.1",
+  "type": "module",
+  "description": "Godot game-design validation and MCP composition example"
+}

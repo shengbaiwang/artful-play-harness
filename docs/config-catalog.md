@@ -615,7 +615,7 @@ export interface Config {
 }
 ```
 
-Source: [`packages/experimental/agent-team/src/types.ts:125`](../packages/experimental/agent-team/src/types.ts)
+Source: [`packages/experimental/agent-team/src/types.ts:126`](../packages/experimental/agent-team/src/types.ts)
 
 <a id="deepseek-aidsh-experimental-tool-agent-team"></a>
 
@@ -634,6 +634,105 @@ export interface Config {
 ```
 
 Source: [`packages/experimental/tool-agent-team/src/index.ts:17`](../packages/experimental/tool-agent-team/src/index.ts)
+
+<a id="deepseek-aidsh-experimental-tool-game-design"></a>
+
+## `@deepseek-ai/dsh-experimental-tool-game-design`
+
+Requires: `fs` · `tools` · `systemPrompt`
+
+```ts config-catalog
+/** Validation and read limits. */
+export interface Config {
+  /** Inclusive byte cap for one design specification. */
+  maxDesignBytes?: number
+  /** Maximum issues returned to the model. */
+  maxIssues?: number
+  /** Inclusive byte cap for one persisted browser playtest record. */
+  maxEvidenceBytes?: number
+  /** Inclusive byte cap for one persisted browser capture sidecar. */
+  maxCaptureBytes?: number
+}
+```
+
+Source: [`packages/experimental/tool-game-design/src/index.ts:22`](../packages/experimental/tool-game-design/src/index.ts)
+
+<a id="deepseek-aidsh-experimental-tool-game-team"></a>
+
+## `@deepseek-ai/dsh-experimental-tool-game-team`
+
+Requires: `agents` · `agentTeams` · `fs` · `sessions` · `tools` · `systemPrompt`
+
+```ts config-catalog
+/** Teammate provider and design-read limit. */
+export interface Config {
+  /** Continuable-subagent provider used for game-development teammates. */
+  provider?: string
+  /** Whether teammates start without or inherit completed Lead history. */
+  context?: 'fresh' | 'fork'
+  /** Inclusive byte cap for the validated design specification. */
+  maxDesignBytes?: number
+  /** Inclusive byte cap for one persisted browser playtest record. */
+  maxEvidenceBytes?: number
+  /** Inclusive character cap for one raw game idea. */
+  maxIdeaChars?: number
+  /** Maximum artifact or evidence entries in one release manifest. */
+  maxReleaseEntries?: number
+  /** Inclusive character cap for release notes and rollback instructions. */
+  maxReleaseTextChars?: number
+  /** Inclusive byte cap when comparing an existing release manifest. */
+  maxReleaseManifestBytes?: number
+  /** Composition default for role routes, budgets, permissions, and task dependencies. */
+  template?: GameTeamTemplate
+}
+
+/** Reusable team configuration independent of one game's genre. */
+export interface GameTeamTemplate {
+  /** Human-readable template name. */
+  name: string
+  /** Complete execution profile for each derived role. */
+  roles: Record<GameTeamRoleKey, GameTeamRoleProfile>
+  /** Complete dependency and write-scope policy for each role. */
+  workflow: Record<GameTeamRoleKey, GameTeamWorkflowTask>
+}
+
+/** One configurable game-development child role. */
+export type GameTeamRoleKey = typeof GAME_TEAM_ROLE_KEYS[number]
+
+/** Runtime controls applied when one missing teammate is created. */
+export interface GameTeamRoleProfile {
+  /** Primary route; omission inherits the Lead route. */
+  primary?: GameTeamModelRoute
+  /** Route activated automatically after a terminal model request failure. */
+  fallback?: GameTeamModelRoute
+  /** Per-request output-token limit inherited by the child Agent. */
+  maxTokens: number
+  /** Permission preset pinned before the child starts; empty inherits the deployment default. */
+  permissionPreset: string
+  /** Whether startup requires image input support on the effective primary route. */
+  requiresVision: boolean
+  /** Disabled roles remain visible but are omitted from bootstrap. */
+  enabled: boolean
+}
+
+/** Editable dependency and write-scope policy for one role's primary task. */
+export interface GameTeamWorkflowTask {
+  /** Role tasks that must complete first. */
+  blockedBy: GameTeamRoleKey[]
+  /** Advisory project-relative write scopes. */
+  writeScopes: string[]
+}
+
+/** LLM route selected for one game-development role. */
+export interface GameTeamModelRoute {
+  /** Registered LLM adapter route. */
+  provider: string
+  /** Provider-owned model id. */
+  model: string
+}
+```
+
+Source: [`packages/experimental/tool-game-team/src/index.ts:135`](../packages/experimental/tool-game-team/src/index.ts)
 
 <a id="deepseek-aidsh-file-reference-local"></a>
 
@@ -693,6 +792,48 @@ export type Config = LocalConfig
 Depends on: [`LocalConfig`](#deepseek-aidsh-fs-local)
 
 Source: [`packages/fs/fs-sandbox/src/index.ts:49`](../packages/fs/fs-sandbox/src/index.ts)
+
+<a id="deepseek-aidsh-game-preview-godot"></a>
+
+## `@deepseek-ai/dsh-game-preview-godot`
+
+Requires: `webServer` · `subprocess`
+
+```ts config-catalog
+/** Deployment choices for the Godot Web exporter. */
+export interface Config {
+  /** Godot executable path or bare command in the subprocess provider's execution world. */
+  command?: string
+  /** Existing Web export preset name from export_presets.cfg. */
+  preset?: string
+  /** Whether automatic previews use Godot's debug or release export. */
+  exportMode?: 'debug' | 'release'
+  /** Maximum wall time for one export. */
+  timeoutMs?: number
+  /** Process-tree TERM-to-KILL grace handed to the subprocess provider. */
+  graceMs?: number
+  /** Per-stream diagnostic tail retained from Godot stdout and stderr. */
+  maxOutputBytes?: number
+  /** Successful immutable generations retained until plugin disposal. */
+  maxBuilds?: number
+  /** Whether the operator selected the bundled demonstration project. */
+  bundledExample?: boolean
+  /** Project-relative directory that receives explicit browser playtest records. */
+  evidenceDirectory?: string
+  /** Maximum complete JSON request size accepted for one playtest record. */
+  maxEvidenceBytes?: number
+  /** Project-relative directory that receives screenshots, recordings, and sidecars. */
+  captureDirectory?: string
+  /** Maximum complete PNG upload size. */
+  maxScreenshotBytes?: number
+  /** Maximum complete WebM upload size. */
+  maxRecordingBytes?: number
+  /** Maximum browser-declared recording duration. */
+  maxRecordingDurationMs?: number
+}
+```
+
+Source: [`packages/game/game-preview-godot/src/index.ts:19`](../packages/game/game-preview-godot/src/index.ts)
 
 <a id="deepseek-aidsh-goal"></a>
 
@@ -1492,7 +1633,7 @@ export interface PresetSpec {
 
 Depends on: [`ApprovalPolicy`](subsystems/approval.md) · [`SandboxMode`](subsystems/sandbox.md)
 
-Source: [`packages/interaction/permission-presets/src/index.ts:156`](../packages/interaction/permission-presets/src/index.ts)
+Source: [`packages/interaction/permission-presets/src/index.ts:164`](../packages/interaction/permission-presets/src/index.ts)
 
 <a id="deepseek-aidsh-persona"></a>
 
@@ -3238,6 +3379,8 @@ These load from a `cordis.yml` entry with no `config:` block; they declare no co
 - `@deepseek-ai/dsh-client-ui-deliverables` — requires `systemPrompt` ([`packages/client/ui-deliverables/src/index.ts`](../packages/client/ui-deliverables/src/index.ts))
 - `@deepseek-ai/dsh-client-ui-directory-picker-browse` ([`packages/client/ui-directory-picker-browse/src/index.ts`](../packages/client/ui-directory-picker-browse/src/index.ts))
 - `@deepseek-ai/dsh-client-ui-directory-picker-native` ([`packages/client/ui-directory-picker-native/src/index.ts`](../packages/client/ui-directory-picker-native/src/index.ts))
+- `@deepseek-ai/dsh-client-ui-game-design` ([`packages/client/ui-game-design/src/index.ts`](../packages/client/ui-game-design/src/index.ts))
+- `@deepseek-ai/dsh-client-ui-game-team` ([`packages/client/ui-game-team/src/index.ts`](../packages/client/ui-game-team/src/index.ts))
 - `@deepseek-ai/dsh-client-ui-goal` ([`packages/client/ui-goal/src/index.ts`](../packages/client/ui-goal/src/index.ts))
 - `@deepseek-ai/dsh-client-ui-input-trigger` ([`packages/client/ui-input-trigger/src/index.ts`](../packages/client/ui-input-trigger/src/index.ts))
 - `@deepseek-ai/dsh-client-ui-jobs` ([`packages/client/ui-jobs/src/index.ts`](../packages/client/ui-jobs/src/index.ts))
@@ -3331,6 +3474,7 @@ Imported as libraries by other packages; a `cordis.yml` cannot load them.
 - `@deepseek-ai/dsh-client-web` ([`packages/client/web/src/index.ts`](../packages/client/web/src/index.ts))
 - `@deepseek-ai/dsh-cmdline` ([`packages/boot/cmdline/src/index.ts`](../packages/boot/cmdline/src/index.ts))
 - `@deepseek-ai/dsh-code-runtime-python` ([`packages/code-runtime/code-runtime-python/src/index.ts`](../packages/code-runtime/code-runtime-python/src/index.ts))
+- `@deepseek-ai/dsh-game-simulation` ([`packages/game/game-simulation/src/index.ts`](../packages/game/game-simulation/src/index.ts))
 - `@deepseek-ai/dsh-home-paths` ([`packages/util/home-paths/src/index.ts`](../packages/util/home-paths/src/index.ts))
 - `@deepseek-ai/dsh-hook-protocol` ([`packages/hooks/hook-protocol/src/index.ts`](../packages/hooks/hook-protocol/src/index.ts))
 - `@deepseek-ai/dsh-launch-environment` ([`packages/util/launch-environment/src/index.ts`](../packages/util/launch-environment/src/index.ts))
@@ -3338,6 +3482,7 @@ Imported as libraries by other packages; a `cordis.yml` cannot load them.
 - `@deepseek-ai/dsh-loader-smoke` ([`packages/test-support/loader-smoke/src/index.ts`](../packages/test-support/loader-smoke/src/index.ts))
 - `@deepseek-ai/dsh-native-command` ([`packages/util/native-command/src/index.ts`](../packages/util/native-command/src/index.ts))
 - `@deepseek-ai/dsh-output-retention` ([`packages/util/output-retention/src/index.ts`](../packages/util/output-retention/src/index.ts))
+- `@deepseek-ai/dsh-playtest-evidence` ([`packages/game/playtest-evidence/src/index.ts`](../packages/game/playtest-evidence/src/index.ts))
 - `@deepseek-ai/dsh-sandbox-windows-acl` ([`packages/sandbox/sandbox-windows-acl/src/index.ts`](../packages/sandbox/sandbox-windows-acl/src/index.ts))
 - `@deepseek-ai/dsh-scope` ([`packages/core/scope/src/index.ts`](../packages/core/scope/src/index.ts))
 - `@deepseek-ai/dsh-sdk-client` ([`packages/sdk/client/src/index.ts`](../packages/sdk/client/src/index.ts))

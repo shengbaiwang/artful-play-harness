@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'
+import type { Agent } from '@deepseek-ai/dsh-agent'
 import SessionStore, { Session, SessionId } from '@deepseek-ai/dsh-session'
 import type { SandboxMode } from '@deepseek-ai/dsh-sandbox'
 import type { ApprovalPolicy } from '@deepseek-ai/dsh-user-approval'
@@ -78,6 +79,19 @@ describe('effectivePermissionPreset', () => {
 })
 
 describe('PermissionPresetService', () => {
+  it('pins an Agent-owned preset before its first session turn', async () => {
+    const ctx = await mounted()
+    const session = freshSession('sess-agent-preset')
+    ctx.emit('agent/created', {
+      agent: { options: { permissionPreset: 'danger-full-access' }, session } as Agent,
+    })
+    expect(session.events.map(event => [event.type, event.data])).toEqual([
+      ['permission/preset', { preset: 'danger-full-access' }],
+      ['sandbox/mode', { mode: 'danger-full-access' }],
+      ['approval/policy', { policy: 'never' }],
+    ])
+  })
+
   it('advertises the preset table in declaration order and resolves bundles', async () => {
     const ctx = await mounted()
     expect(ctx.permissionPresets.names).toEqual(['workspace-write', 'danger-full-access'])

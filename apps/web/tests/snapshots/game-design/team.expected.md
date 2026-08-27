@@ -1,0 +1,58 @@
+- main:
+  - heading "Agent team workbench" [level=1]
+  - text: Universal game team Configuration ready
+  - navigation "Workbench sections":
+    - button "01 Roles"
+    - button "02 Workflow"
+    - button "03 Preflight"
+    - button "04 Versions"
+  - complementary:
+    - text: Team roles 1/6
+    - button "Lead Plans the project and directs the team.":
+      - text: "00"
+      - strong: Lead
+      - text: Plans the project and directs the team.
+    - button "Game designer Owns rules, core loop, milestones, and acceptance.":
+      - text: "01"
+      - strong: Game designer
+      - text: Owns rules, core loop, milestones, and acceptance.
+    - button "Gameplay engineer Builds simulation, gameplay systems, and Godot integration.":
+      - text: "02"
+      - strong: Gameplay engineer
+      - text: Builds simulation, gameplay systems, and Godot integration.
+    - button "Art director Owns scenes, assets, motion, UI, audio, and feel.":
+      - text: "03"
+      - strong: Art director
+      - text: Owns scenes, assets, motion, UI, audio, and feel.
+    - button "QA playtester Runs automated checks and browser playtests.":
+      - text: "04"
+      - strong: QA playtester
+      - text: Runs automated checks and browser playtests.
+    - button "Release integrator Coordinates fixes, review, versioning, and delivery.":
+      - text: "05"
+      - strong: Release integrator
+      - text: Coordinates fixes, review, versioning, and delivery.
+  - region "Roles":
+    - text: 00 / Lead
+    - heading "Role configuration" [level=2]
+    - text: Model coverage
+    - strong: 1 / 6 roles assigned
+    - text: Primary model
+    - combobox "Primary model":
+      - option "No route selected"
+    - paragraph: Changing Lead applies to this session immediately.
+    - text: Provider
+    - strong: deepseek-official
+    - text: Model
+    - strong: DeepSeek-V4-Flash
+    - text: Member state
+    - strong: Current session
+    - text: Active route override
+    - strong: Primary route
+  - complementary "Run status":
+    - text: Run status 0
+    - paragraph: Start the team to populate its durable task DAG.
+    - text: Active members
+    - strong: 0 / 5
+  - text: Configuration synchronized
+  - button "Save team configuration" [disabled]

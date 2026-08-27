@@ -128,6 +128,12 @@ export interface ModelCatalogModel {
   name: string
   /** Optional provider-supplied description. */
   description?: string
+  /** Accepted input modalities; absence means the adapter does not report them. */
+  inputModalities?: Array<'text' | 'image'>
+  /** Provider-owned context capacity when known. */
+  contextWindow?: number
+  /** Adapter-configured output-token limit when known. */
+  maxTokens?: number
   /** Exact-route reasoning metadata when the adapter exposes it. */
   reasoning?: ModelReasoning
 }
